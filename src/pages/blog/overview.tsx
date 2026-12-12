@@ -10,6 +10,49 @@ import { useDocumentTitle } from "@/hooks/use-document-title";
 /** 最近文章展示数量 */
 const RECENT_POSTS_LIMIT = 3;
 
+/**
+ * 题记中默认可见、悬浮后淡出的原文层，
+ * 淡出后不参与命中并禁用选中，保证鼠标按下时只会落在当前可见的那层
+ */
+const EPIGRAPH_VISIBLE_LAYER =
+  "col-start-1 row-start-1 self-stretch transition-opacity duration-300 group-hover:pointer-events-none group-hover:opacity-0 group-hover:select-none group-focus-visible:pointer-events-none group-focus-visible:opacity-0 group-focus-visible:select-none";
+
+/** 题记中默认隐藏、悬浮后淡入的翻译层。淡入后才参与命中与选中 */
+const EPIGRAPH_HIDDEN_LAYER =
+  "col-start-1 row-start-1 self-stretch pointer-events-none opacity-0 select-none transition-opacity duration-300 group-hover:pointer-events-auto group-hover:opacity-100 group-hover:select-text group-focus-visible:pointer-events-auto group-focus-visible:opacity-100 group-focus-visible:select-text";
+
+/**
+ * 页面题记：悬浮（或聚焦）时原文淡出、翻译淡入。
+ * 原文、翻译与两组落款分别叠放在同一 grid 单元格内，切换时不产生高度跳动。
+ */
+function Epigraph() {
+  return (
+    <figure
+      tabIndex={0}
+      className="group border-l-2 border-primary/40 pl-3 text-sm text-muted-foreground focus-visible:outline-none"
+    >
+      <div className="grid">
+        <p lang="de" className={EPIGRAPH_VISIBLE_LAYER}>
+          Eben so wenig wie die Erkenntnis, kann die Geschichte einen vollendenden
+          Abschluß finden in einem vollkommenen Idealzustand der Menschheit
+        </p>
+        <p className={EPIGRAPH_HIDDEN_LAYER}>
+          历史同认识一样，永远不会在人类的一种完美的理想状态中最终结束。
+        </p>
+      </div>
+      <figcaption className="mt-1 grid text-right text-xs">
+        <p lang="de" className={EPIGRAPH_VISIBLE_LAYER}>
+          ——Friedrich Engels, Ludwig Feuerbach und der Ausgang der klassischen deutschen
+          Philosophie (1886)
+        </p>
+        <p className={EPIGRAPH_HIDDEN_LAYER}>
+          ——恩格斯《路德维希·费尔巴哈和德国古典哲学的终结》（1886）
+        </p>
+      </figcaption>
+    </figure>
+  );
+}
+
 /** 统计卡片：图标 + 数值 + 标签 */
 function StatCard({
   icon: Icon,
@@ -109,6 +152,7 @@ function BlogOverview() {
     <div className="mx-auto max-w-4xl space-y-8">
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold">杂记</h1>
+        <Epigraph />
       </header>
 
       <section className="flex flex-col gap-3 sm:flex-row sm:gap-4">
