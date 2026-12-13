@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { AlertCircle, Camera, Check, Download, Loader2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { copyPng, downloadPng } from "@/lib/png";
 import { cn } from "cn";
 
 /** 按钮反馈状态 */
@@ -36,18 +37,6 @@ function getThemeBackground(): string {
     .getPropertyValue("--background")
     .trim();
   return resolveColor(raw || "#ffffff");
-}
-
-/** 触发浏览器下载，作为剪贴板写入失败时的降级方案 */
-function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
 }
 
 /**
@@ -118,18 +107,10 @@ export function CopyScreenshotButton({ targetRef, filename }: CopyScreenshotButt
     }
 
     try {
-      if (
-        navigator.clipboard &&
-        typeof navigator.clipboard.write === "function" &&
-        typeof ClipboardItem !== "undefined"
-      ) {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        setStatus("success");
-      } else {
-        throw new Error("剪贴板不支持图片");
-      }
+      await copyPng(blob);
+      setStatus("success");
     } catch {
-      downloadBlob(blob, filename);
+      downloadPng(blob, filename);
       setStatus("downloaded");
     }
   }
