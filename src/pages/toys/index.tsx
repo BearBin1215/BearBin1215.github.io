@@ -16,6 +16,7 @@ const toys: ToyItem[] = [
   { name: "MC 球覆盖计算器", path: "mc-sphere-coverage" },
   { name: "MOTD 编辑器", path: "motd-editor" },
   { name: "GIF 加速起爆器", path: "gif-detonator" },
+  { name: "透视矫正", path: "perspective-correction" },
 ];
 
 /** 根据 NavLink 是否激活返回对应的 className */

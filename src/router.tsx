@@ -63,6 +63,13 @@ const routes: RouteObject[] = [
                 Component: m.default,
               })),
           },
+          {
+            path: "perspective-correction",
+            lazy: () =>
+              import("@/pages/toys/perspective-correction").then((m) => ({
+                Component: m.default,
+              })),
+          },
         ],
       },
       {
