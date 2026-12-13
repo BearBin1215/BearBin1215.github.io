@@ -197,3 +197,62 @@ test("换入无尺寸图片保留原选区，撤销全部角点后重新估算�
   );
   await expect(width).toHaveValue(estimated);
 });
+
+test("Worker 加载失败或不支持离屏画布时，仍能导出相同的像素", async ({ page }) => {
+  await selectRectangle(page, await loadImage(page, "drop"));
+  // 防止 Worker 始终回退、像素比对却仍然通过。
+  const encodes = await page.evaluateHandle(() => {
+    const stats = { main: 0 };
+    const { toBlob } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.toBlob = function (...args) {
+      stats.main += 1;
+      toBlob.apply(this, args);
+    };
+    return stats;
+  });
+  /** 下载并解码 PNG，忽略不同编码器可能产生的文件差异。 */
+  const download = async () => {
+    const pending = page.waitForEvent("download");
+    await page.getByRole("button", { name: "下载 PNG" }).click();
+    return sharp(await (await pending).path())
+      .raw()
+      .toBuffer();
+  };
+  const created = page.waitForEvent("worker");
+  const pixels = await download();
+  expect(await encodes.jsonValue()).toEqual({ main: 0 });
+  const worker = await created;
+  await expect.poll(() => page.workers().includes(worker)).toBe(false);
+
+  // 启动失败时，原图的像素缓冲区已转移给 Worker。
+  let blocked = 0;
+  await page.route(worker.url(), (route) => {
+    blocked += 1;
+    return route.abort();
+  });
+  expect((await download()).equals(pixels)).toBe(true);
+  expect(blocked).toBe(1);
+  await page.evaluate(() => {
+    Object.defineProperty(window, "OffscreenCanvas", { value: undefined });
+  });
+  expect((await download()).equals(pixels)).toBe(true);
+  expect(blocked).toBe(1);
+});
+
+test("重选角点会终止仍在上报进度的导出线程", async ({ page }) => {
+  await selectRectangle(page, await loadImage(page, "paste"));
+  // 固定在导出中，避免小图在点击重选之前已经完成。
+  await page.route(/\/export\.worker[.-]/, (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: "self.onmessage = () => self.postMessage(42);",
+    }),
+  );
+  const created = page.waitForEvent("worker");
+  await page.getByRole("button", { name: "下载 PNG" }).click();
+  const worker = await created;
+  await expect(page.getByRole("button", { name: "导出中 42%" })).toBeDisabled();
+  await page.getByRole("button", { name: "重新选点" }).click();
+  await expect.poll(() => page.workers().includes(worker)).toBe(false);
+  await expect(page.getByRole("heading", { name: "矫正预览" })).toHaveCount(0);
+});
