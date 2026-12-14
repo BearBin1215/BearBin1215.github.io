@@ -75,7 +75,7 @@ function Background() {
         />
       ))}
       {/* 背景图层上的全局覆层，为所有内容提供半透明背景色 */}
-      <div className="absolute inset-0 bg-background/83" />
+      <div className="absolute inset-0 bg-background/89" />
     </div>
   );
 }
