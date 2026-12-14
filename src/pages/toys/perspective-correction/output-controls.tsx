@@ -138,7 +138,7 @@ export function OutputControls({ output, onChange }: OutputControlsProps) {
         </p>
       )}
       <p className="text-xs leading-5 text-muted-foreground">
-        初始尺寸按选区边长估算。输入比例会保留宽度，关闭锁定可单独调整宽高。
+        初始尺寸按选区边长估算。
       </p>
     </section>
   );

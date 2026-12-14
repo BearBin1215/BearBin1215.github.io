@@ -125,7 +125,7 @@ function Workspace({ source, onChoose }: WorkspaceProps) {
               ))}
             </ol>
             <p className="text-xs leading-5 text-muted-foreground">
-              按顺序点击四角，或先拖出矩形再调整角点。缺角时，沿画面边缘延伸到图外的网格上选点。
+              按顺序选取四角，或先拖出矩形再调整角点。缺角时可在图外网格上选点。
             </p>
           </section>
           <div className="h-px bg-border" />
@@ -169,7 +169,7 @@ export default function PerspectiveCorrectionPage() {
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold">透视矫正</h1>
         <p className="text-sm leading-6 text-muted-foreground">
-          选出画面的四个角，下方会实时预览矫正效果。图片仅在浏览器本地处理。
+          点选画面四点作为目标图片四角。图片仅在浏览器本地处理。
         </p>
       </header>
       <input

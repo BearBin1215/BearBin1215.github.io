@@ -209,7 +209,7 @@ export function ImageEditorCanvas({ image, points, onChange }: ImageEditorCanvas
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <p aria-live="polite">
           {points.length === 4
-            ? "拖动圆环可放大查看，方向键可逐像素微调"
+            ? "四角圆环可拖动，方向键可逐像素微调"
             : `下一点选${CORNER_NAMES[points.length]}角（${points.length}/4）`}
         </p>
         <Button variant="outline" size="xs" onClick={() => setWide(!wide)}>
