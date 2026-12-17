@@ -138,7 +138,7 @@ export function ImageEditorCanvas({ image, points, onChange }: ImageEditorCanvas
         ref={ref}
         role="group"
         aria-label="原图选点画布"
-        className="relative aspect-[4/3] max-h-[82svh] w-full cursor-crosshair touch-none overflow-hidden rounded-md bg-muted/50 select-none"
+        className="relative aspect-4/3 max-h-[82svh] w-full cursor-crosshair touch-none overflow-hidden rounded-md bg-muted/50 select-none"
         style={{
           backgroundImage:
             "radial-gradient(circle, color-mix(in oklch, var(--muted-foreground) 32%, transparent) 1px, transparent 1px)",
@@ -185,9 +185,9 @@ export function ImageEditorCanvas({ image, points, onChange }: ImageEditorCanvas
               }
             }}
           >
-            <span className="size-[22px] rounded-full border-2 border-[#55d6e8] shadow-[0_0_0_1px_#0009,inset_0_0_0_1px_#0009] group-hover:border-white group-focus-visible:ring-2 group-focus-visible:ring-white" />
+            <span className="size-5.5 rounded-full border-2 border-[#55d6e8] shadow-[0_0_0_1px_#0009,inset_0_0_0_1px_#0009] group-hover:border-white group-focus-visible:ring-2 group-focus-visible:ring-white" />
             <span
-              className="absolute grid size-[18px] place-items-center rounded-full bg-cyan-950 text-[11px] font-semibold text-white shadow-sm ring-1 ring-white/80"
+              className="absolute grid size-4.5 place-items-center rounded-full bg-cyan-950 text-[11px] font-semibold text-white shadow-sm ring-1 ring-white/80"
               style={{
                 translate: `${labelOffset(point.x, width, index === 0 || index === 3)}px ${labelOffset(point.y, height, index < 2)}px`,
               }}

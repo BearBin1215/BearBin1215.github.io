@@ -150,10 +150,7 @@ function BlogOverview() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold">杂记</h1>
-        <Epigraph />
-      </header>
+      <Epigraph />
 
       <section className="flex flex-col gap-3 sm:flex-row sm:gap-4">
         <StatCard icon={FileText} value={posts.length} label="篇文章" />
