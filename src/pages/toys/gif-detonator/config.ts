@@ -7,16 +7,17 @@ export const MAX_SOURCE_FRAMES = 500;
 /** 输出宽度上限，源片更宽时等比缩小 */
 export const MAX_OUTPUT_WIDTH = 480;
 
-/** 结尾加速倍数的取值范围与默认值 */
-export const SPEED_RANGE = { min: 2, max: 12, default: 6 } as const;
+/** 起爆速度（结尾相对原速的倍率）的取值范围与默认值 */
+export const SPEED_RANGE = { min: 2, max: 12, step: 1, default: 6 } as const;
 
 /**
- * 加速曲线指数的取值范围与默认值。
- *
- * 倍速按 `progress ** curve` 从 1 涨到结尾倍速，`progress` 是加速段的归一化进度（0 → 1）：
- * 指数为 1 时线性增长，越大越把加速推迟到结尾，小于 1 则起步就明显提速、后段趋缓。
+ * 加速度的取值范围与默认值，单位为 ×/s。
+ * 加速段时长由 `(起爆速度 - 1) / 加速度` 算出，并限制在 1~8 秒之间。
  */
-export const CURVE_RANGE = { min: 0.5, max: 4, default: 2 } as const;
+export const ACCEL_RANGE = { min: 0.5, max: 3, step: 0.25, default: 1.75 } as const;
+
+/** 帧率上限的取值范围与默认值，越小输出帧数越少、文件越小 */
+export const FPS_RANGE = { min: 10, max: 50, step: 5, default: 30 } as const;
 
 /** 把字节数格式化为便于阅读的单位 */
 export function formatBytes(bytes: number): string {

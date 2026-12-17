@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 import { useDocumentTitle } from "@/hooks/use-document-title";
-import { CURVE_RANGE, SPEED_RANGE } from "./config";
+import { ACCEL_RANGE, FPS_RANGE, SPEED_RANGE } from "./config";
 import GifDetonatorDropzone from "./dropzone";
 import GifDetonatorResultPanel from "./result";
 import { useGifDetonator } from "./use-detonator";
@@ -17,12 +17,13 @@ function readSliderValue(value: number | readonly number[]): number | undefined 
 export default function GifDetonatorPage() {
   useDocumentTitle("GIF 加速起爆器");
   const [peakSpeed, setPeakSpeed] = useState<number>(SPEED_RANGE.default);
-  const [curve, setCurve] = useState<number>(CURVE_RANGE.default);
+  const [accel, setAccel] = useState<number>(ACCEL_RANGE.default);
+  const [fps, setFps] = useState<number>(FPS_RANGE.default);
   const { source, result, progress, error, busy, selectFile, generate } =
     useGifDetonator();
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-4xl space-y-4">
       <h1 className="text-2xl font-semibold">GIF 加速起爆器</h1>
 
       <GifDetonatorDropzone
@@ -34,7 +35,7 @@ export default function GifDetonatorPage() {
       <section className="space-y-3 rounded-xl border bg-card/60 p-4 backdrop-blur-sm">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-4">
-            <span className="text-sm font-medium">结尾加速</span>
+            <span className="text-sm font-medium">起爆速度</span>
             <span className="font-mono text-sm text-primary tabular-nums">
               {peakSpeed}×
             </span>
@@ -43,7 +44,7 @@ export default function GifDetonatorPage() {
           <Slider
             min={SPEED_RANGE.min}
             max={SPEED_RANGE.max}
-            step={1}
+            step={SPEED_RANGE.step}
             value={[peakSpeed]}
             disabled={busy}
             onValueChange={(value) => {
@@ -57,37 +58,53 @@ export default function GifDetonatorPage() {
 
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-4">
-            <span className="text-sm font-medium">加速曲线</span>
+            <span className="text-sm font-medium">加速度</span>
             <span className="font-mono text-sm text-primary tabular-nums">
-              {curve.toFixed(1)} 次方
+              {accel}×/s
             </span>
           </div>
 
           <Slider
-            min={CURVE_RANGE.min}
-            max={CURVE_RANGE.max}
-            step={0.1}
-            value={[curve]}
+            min={ACCEL_RANGE.min}
+            max={ACCEL_RANGE.max}
+            step={ACCEL_RANGE.step}
+            value={[accel]}
             disabled={busy}
             onValueChange={(value) => {
               const next = readSliderValue(value);
               if (next !== undefined) {
-                setCurve(next);
+                setAccel(next);
               }
             }}
           />
+        </div>
 
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>前段提速</span>
-            <span>尾段提速</span>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm font-medium">帧率上限</span>
+            <span className="font-mono text-sm text-primary tabular-nums">{fps} fps</span>
           </div>
+
+          <Slider
+            min={FPS_RANGE.min}
+            max={FPS_RANGE.max}
+            step={FPS_RANGE.step}
+            value={[fps]}
+            disabled={busy}
+            onValueChange={(value) => {
+              const next = readSliderValue(value);
+              if (next !== undefined) {
+                setFps(next);
+              }
+            }}
+          />
         </div>
 
         <Button
           className="w-full"
           size="lg"
           disabled={!source || busy}
-          onClick={() => void generate(peakSpeed, curve)}
+          onClick={() => void generate(peakSpeed, accel, fps)}
         >
           {busy ? <Spinner /> : <Bomb />}
           {busy ? "生成中" : "生成"}

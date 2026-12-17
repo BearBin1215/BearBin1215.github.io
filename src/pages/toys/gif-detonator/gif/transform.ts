@@ -1,83 +1,74 @@
 import { MIN_DELAY_MS, type DecodedGif, type GifFrame } from "./decode";
 
-/** 加速段的最短总时长，不足时继续循环源片 */
-const MIN_RAMP_MS = 2400;
-/** 源片最多循环的遍数 */
-const MAX_LOOPS = 8;
-/** 加速段的总帧数上限，防止长 GIF 循环后体积失控 */
-const MAX_RAMP_FRAMES = 1500;
+/** 加速段时长的上下限，避免极端参数组合产生过短或过长的前奏 */
+const MIN_RAMP_MS = 1000;
+const MAX_RAMP_MS = 8000;
 
-/** 一轮循环得到的帧序列与总时长 */
-interface Pass {
-  frames: GifFrame[];
-  durationMs: number;
+/**
+ * 速度曲线的指数：1 表示匀加速，数值越大，加速越集中在后段。
+ * 取 4 时，前三分之二的时间只完成约 20% 的速度增幅。
+ */
+const RAMP_POWER = 4;
+
+/** 加速参数 */
+export interface AccelerateOptions {
+  /** 结尾相对原速的倍率 */
+  peakSpeed: number;
+  /** 平均每秒增加多少倍（×/s），配合 `peakSpeed` 定下加速段时长 */
+  accel: number;
+  /** 帧率上限，越小帧越少、文件越小 */
+  fps: number;
 }
 
 /**
- * 循环源片并重新分配帧间隔：起始为原速，结尾为 `peakSpeed` 倍。
+ * 播放速度随时间升高：从 1× 开始，按 `RAMP_POWER` 次方曲线升到
+ * `peakSpeed`。加速段时长由 `(peakSpeed - 1) / accel` 算出，`accel`
+ * 是这段的平均加速度。
  *
- * 倍速按 `progress ** curve` 从 1 涨到 `peakSpeed`，曲线覆盖整段（含所有循环），
- * 所以每一遍都比上一遍快。
- * 单帧累计时长不足 `MIN_DELAY_MS` 时并入下一帧，末段帧数因此减少，观感是明显跳帧。
+ * 每帧至少显示约 `1 / fps` 秒，停留时间不足的部分并入下一帧；
+ * `fps` 越低输出帧数越少，是控制文件体积最主要的参数。
  *
  * @param gif 解码后的源 GIF
- * @param peakSpeed 加速曲线末端的倍速
- * @param curve 加速曲线的幂指数，1 为线性爬坡，越大越把加速堆到结尾
+ * @param options 加速参数
  */
-export function accelerate(
-  gif: DecodedGif,
-  peakSpeed: number,
-  curve: number,
-): GifFrame[] {
-  let loops = 1;
-  let pass = buildPass(gif, peakSpeed, curve, loops);
+export function accelerate(gif: DecodedGif, options: AccelerateOptions): DecodedGif {
+  // 加速段时长被上下限限制后，实际加速度会随之偏离设置值，但结尾倍率不变
+  const rampMs = Math.min(
+    MAX_RAMP_MS,
+    Math.max(MIN_RAMP_MS, ((options.peakSpeed - 1) / options.accel) * 1000),
+  );
+  // 阈值取整到 GIF 的 10ms 计时精度，保证输出帧的时长取整后不会低于该阈值
+  const minDelayMs = Math.max(MIN_DELAY_MS, Math.round(1000 / options.fps / 10) * 10);
 
-  while (pass.durationMs < MIN_RAMP_MS && loops < MAX_LOOPS) {
-    if (gif.frames.length * (loops + 1) > MAX_RAMP_FRAMES) {
-      break;
-    }
-    loops += 1;
-    pass = buildPass(gif, peakSpeed, curve, loops);
-  }
-
-  return pass.frames;
-}
-
-/**
- * 按给定循环遍数重排帧间隔。
- *
- * @param loops 源片循环遍数
- */
-function buildPass(
-  gif: DecodedGif,
-  peakSpeed: number,
-  curve: number,
-  loops: number,
-): Pass {
   const source = gif.frames;
-  const totalFrames = source.length * loops;
   const frames: GifFrame[] = [];
-  let durationMs = 0;
-  /** 已被加速压缩、但还没归入某一帧的时长 */
+  let elapsedMs = 0;
   let pending = 0;
-  let index = 0;
+  let step = 0;
 
-  for (let loop = 0; loop < loops; loop++) {
-    for (let i = 0; i < source.length; i++, index++) {
-      const progress = totalFrames > 1 ? index / (totalFrames - 1) : 1;
-      const speed = 1 + (peakSpeed - 1) * progress ** curve;
-      pending += source[i]!.delayMs / speed;
+  while (elapsedMs < rampMs) {
+    const progress = elapsedMs / rampMs;
+    // 速度取这一帧开始显示时的值，这一帧显示完后再继续升高
+    const speed = 1 + (options.peakSpeed - 1) * progress ** RAMP_POWER;
+    const frame = source[step++ % source.length]!;
+    const span = frame.delayMs / speed;
+    elapsedMs += span;
+    pending += span;
 
-      if (pending >= MIN_DELAY_MS || index === totalFrames - 1) {
-        const delayMs = Math.max(MIN_DELAY_MS, Math.round(pending / 10) * 10);
-        frames.push({ rgba: source[i]!.rgba, delayMs });
-        durationMs += delayMs;
-        pending = 0;
-      }
+    if (pending >= minDelayMs) {
+      frames.push({ rgba: frame.rgba, delayMs: Math.round(pending / 10) * 10 });
+      pending = 0;
     }
   }
 
-  return { frames, durationMs };
+  // 收尾时不足一帧的停留时间并入上一帧，不再单独生成一帧
+  const leftover = Math.round(pending / 10) * 10;
+  const last = frames.at(-1);
+  if (leftover > 0 && last) {
+    last.delayMs += leftover;
+  }
+
+  return { width: gif.width, height: gif.height, frames };
 }
 
 /**

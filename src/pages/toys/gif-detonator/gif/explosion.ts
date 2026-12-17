@@ -2,12 +2,10 @@ import explosionUrl from "@/assets/gif-detonator/explosion.gif";
 import { decodeGif, type DecodedGif } from "./decode";
 
 /**
- * 素材是公共领域的核试验胶片，开头过曝、结尾换镜头，
- * 因此只取火球炸开到蘑菇云成形之间的一段。
+ * 爆炸素材取自公有领域的 Trinity 核试验影片，已预先剪到火球绽放成
+ * 蘑菇云的片段（影片开头过曝一片白，结尾切换到另一个更暗的镜头），
+ * 并预先加速到约 1.5 倍。未处理的原始影片保存在仓库之外。
  */
-const EXPLOSION_FROM_FRAME = 16;
-const EXPLOSION_TO_FRAME = 101;
-/** 解码宽度上限，素材原宽 428px，不会触发缩放 */
 const EXPLOSION_MAX_WIDTH = 2048;
 
 /** 加载中的爆炸素材，成功后复用，失败后置空以便重试 */
@@ -30,8 +28,5 @@ async function decodeExplosion(): Promise<DecodedGif> {
   if (!response.ok) {
     throw new Error("爆炸素材加载失败，请刷新页面重试。");
   }
-  return decodeGif(await response.arrayBuffer(), EXPLOSION_MAX_WIDTH, {
-    from: EXPLOSION_FROM_FRAME,
-    to: EXPLOSION_TO_FRAME,
-  });
+  return decodeGif(await response.arrayBuffer(), EXPLOSION_MAX_WIDTH);
 }

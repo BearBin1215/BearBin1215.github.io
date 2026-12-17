@@ -5,7 +5,12 @@ import {
   MAX_OUTPUT_WIDTH,
   MAX_SOURCE_FRAMES,
 } from "./config";
-import { decodeGif, type GifFrame } from "./gif/decode";
+import {
+  decodeGif,
+  UnsupportedBrowserError,
+  type DecodedGif,
+  type GifFrame,
+} from "./gif/decode";
 import { encodeGif, nextTick } from "./gif/encode";
 import { loadExplosion } from "./gif/explosion";
 import { accelerate, fillBox } from "./gif/transform";
@@ -128,13 +133,14 @@ export function useGifDetonator() {
   );
 
   /**
-   * 解码源片，接上按 `peakSpeed` 与 `curve` 加速的循环、以及爆炸片段后重新编码。
+   * 解码源片，接上按 `peakSpeed`、`accel`、`fps` 加速的循环与爆炸片段后重新编码。
    *
-   * @param peakSpeed 加速曲线末端的倍速
-   * @param curve 加速曲线的幂指数
+   * @param peakSpeed 结尾相对原速的倍率
+   * @param accel 加速段的平均加速度（×/s）
+   * @param fps 输出帧率上限
    */
   const generate = useCallback(
-    async (peakSpeed: number, curve: number) => {
+    async (peakSpeed: number, accel: number, fps: number) => {
       const current = sourceRef.current;
       if (!current || busyRef.current) {
         return;
@@ -143,38 +149,48 @@ export function useGifDetonator() {
       busyRef.current = true;
       setError(null);
       clearResult();
-      setProgress({ fraction: 0.03, label: "解析 GIF" });
+      setProgress({ fraction: 0.05, label: "处理中" });
 
       try {
         await nextTick();
 
-        const gif = await decodeGif(current.bytes, MAX_OUTPUT_WIDTH);
+        let gif: DecodedGif;
+        try {
+          gif = await decodeGif(current.bytes, MAX_OUTPUT_WIDTH);
+        } catch (err) {
+          // 浏览器不支持时原样抛出，保留 decodeGif 给出的具体提示；其余错误统一换成固定的报错文案
+          if (err instanceof UnsupportedBrowserError) {
+            throw err;
+          }
+          throw new Error("这个 GIF 解析不了。");
+        }
+
         if (gif.frames.length > MAX_SOURCE_FRAMES) {
           throw new Error(
             `原图 ${gif.frames.length} 帧，超过 ${MAX_SOURCE_FRAMES} 帧上限。`,
           );
         }
 
-        setProgress({ fraction: 0.25, label: "结尾加速中" });
+        setProgress({ fraction: 0.3, label: "加速中" });
         await nextTick();
-        const accelerated = accelerate(gif, peakSpeed, curve);
+        const accelerated = accelerate(gif, { peakSpeed, accel, fps });
         const explosion = fillBox(await loadExplosion(), gif.width, gif.height);
 
         setProgress({ fraction: 0.45, label: "编码中" });
         await nextTick();
 
-        const frames: GifFrame[] = [...accelerated, ...explosion];
+        const frames: GifFrame[] = [...accelerated.frames, ...explosion];
         const blob = await encodeGif(frames, gif.width, gif.height, (fraction) =>
           setProgress({
             fraction: 0.45 + fraction * 0.55,
-            label: `编码中 ${Math.round(fraction * 100)}%`,
+            label: `编码 ${Math.round(fraction * 100)}%`,
           }),
         );
 
         const baseName = current.file.name.replace(/\.gif$/i, "");
         const nextResult: DetonatorResult = {
           url: URL.createObjectURL(blob),
-          downloadName: `${baseName}-detonated.gif`,
+          downloadName: `${baseName}-boosted.gif`,
           width: gif.width,
           height: gif.height,
           frameCount: frames.length,
