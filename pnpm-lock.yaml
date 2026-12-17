@@ -114,6 +114,9 @@ importers:
       oxlint:
         specifier: ^1.94.0
         version: 1.94.0
+      oxlint-tailwindcss:
+        specifier: ^1.17.3
+        version: 1.17.3
       sharp:
         specifier: ^0.35.5
         version: 0.35.5(@types/node@24.19.2)
@@ -2388,6 +2391,10 @@ packages:
         optional: true
       vite-plus:
         optional: true
+
+  oxlint-tailwindcss@1.17.3:
+    resolution: {integrity: sha512-bTRVhkpHgHV68f6Q7futdO8DMHDu2BnxfPfVcY6syg/N7/tLokDuyIW4ZJecE9o0SO5+7RlUF41vZcLwNiS06g==}
+    engines: {node: ^20.19.0 || >=22.12.0}
 
   oxlint@1.94.0:
     resolution: {integrity: sha512-Fnt+3wSKRhtLmvgRfxgRX0excSPCoyiXRol4eWKZLtXxWMQtwQ3KjKQUYXOw5loyinfnZfGzh4RCYf7opfL0vw==}
@@ -5147,6 +5154,11 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.60.0
       '@oxfmt/binding-win32-ia32-msvc': 0.60.0
       '@oxfmt/binding-win32-x64-msvc': 0.60.0
+
+  oxlint-tailwindcss@1.17.3:
+    dependencies:
+      '@tailwindcss/node': 4.3.5
+      tailwindcss: 4.3.5
 
   oxlint@1.94.0:
     optionalDependencies:

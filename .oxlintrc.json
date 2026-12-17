@@ -1,9 +1,15 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "import", "vitest"],
+  "jsPlugins": ["oxlint-tailwindcss"],
   "env": {
     "browser": true,
     "es2024": true
+  },
+  "settings": {
+    "tailwindcss": {
+      "entryPoint": "src/index.css"
+    }
   },
   "categories": {
     "correctness": "warn"
@@ -63,7 +69,14 @@
     "react-hooks/exhaustive-deps": "warn",
 
     "import/newline-after-import": ["error", { "considerComments": true }],
-    "import/no-duplicates": ["error", { "preferInline": true }]
+    "import/no-duplicates": ["error", { "preferInline": true }],
+
+    "tailwindcss/enforce-canonical": "warn",
+    "tailwindcss/no-deprecated-classes": "error",
+    "tailwindcss/no-unnecessary-arbitrary-value": "warn",
+    "tailwindcss/no-duplicate-classes": "warn",
+    "tailwindcss/no-conflicting-classes": "warn",
+    "tailwindcss/prefer-scale-token": "warn"
   },
   "overrides": [
     {

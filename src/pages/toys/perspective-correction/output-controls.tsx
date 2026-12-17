@@ -137,9 +137,7 @@ export function OutputControls({ output, onChange }: OutputControlsProps) {
           {output.error}
         </p>
       )}
-      <p className="text-xs leading-5 text-muted-foreground">
-        初始尺寸按选区边长估算。
-      </p>
+      <p className="text-xs leading-5 text-muted-foreground">初始尺寸按选区边长估算。</p>
     </section>
   );
 }

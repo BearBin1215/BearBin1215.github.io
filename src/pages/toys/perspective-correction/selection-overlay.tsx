@@ -85,7 +85,7 @@ export function Magnifier({ image, point, marker, scale, view }: MagnifierProps)
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute z-10 grid place-items-center overflow-hidden rounded-full bg-muted shadow-lg ring-2 ring-white outline outline-3 outline-black/50"
+      className="pointer-events-none absolute z-10 grid place-items-center overflow-hidden rounded-full bg-muted shadow-lg ring-2 ring-white outline-3 outline-black/50"
       style={{ left, top, width: diameter, height: diameter }}
     >
       <img
